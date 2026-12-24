@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N160 SS Brooklyn Black — Savings Tracker</title>
+<style>
+:root{--red:#ef233c;--red2:#b80f26;--bg:#090909;--panel:#151515;--muted:#a5a5a5;--line:#303030}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#351016 0,#090909 48%);color:#f7f7f7;font:15px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{text-align:center;margin-bottom:24px}.eyebrow{color:var(--red);font-size:12px;letter-spacing:3px;font-weight:800}.top h1{font-size:clamp(25px,5vw,42px);line-height:1.1;margin:8px 0}.top p{color:var(--muted);margin:8px 0}
+.panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 35px #0008;margin:16px 0}
+.bike-frame{position:relative;max-width:850px;margin:auto;aspect-ratio:16/8.5;background:#0c0c0c;border-radius:14px;overflow:hidden;display:grid;place-items:center;border:1px solid #292929}
+.bike-frame img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+.bike-base{filter:grayscale(1) contrast(1.08) brightness(.85)}
+.bike-color{clip-path:inset(0 100% 0 0);transition:clip-path .8s cubic-bezier(.2,.8,.2,1)}
+.placeholder{z-index:2;text-align:center;color:#777;padding:20px}.placeholder strong{display:block;color:#eee;font-size:20px;margin-bottom:5px}
+.bike-frame.has-image .placeholder{display:none}.photo-caption{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.section-title{font-size:17px;font-weight:800;margin:0 0 15px}.progress-head{display:flex;justify-content:space-between;align-items:end;gap:10px}.percent{font-size:34px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}.progress-track{height:13px;background:#303030;border-radius:99px;overflow:hidden;margin:10px 0 18px}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#8f0018,var(--red),#ff6677);border-radius:99px;transition:width .7s ease;box-shadow:0 0 16px #ef233c88}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#0d0d0d;border:1px solid var(--line);border-radius:13px;padding:15px}.stat small{color:var(--muted);display:block}.stat strong{font-size:clamp(17px,3vw,24px);display:block;margin-top:5px;font-variant-numeric:tabular-nums}.stat.saved strong{color:#ff5368}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin:12px 0}.field label{display:block;color:#d6d6d6;font-size:13px;font-weight:700;margin-bottom:6px}input{width:100%;padding:12px 13px;border-radius:10px;border:1px solid #3b3b3b;background:#090909;color:white;font:inherit;outline:none}input:focus{border-color:var(--red);box-shadow:0 0 0 3px #ef233c22}
+button{border:0;border-radius:10px;background:var(--red);color:#fff;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;transition:.15s}button:hover{background:#ff4057;transform:translateY(-1px)}button.secondary{background:#292929;border:1px solid #454545}button.danger{background:#321116;border:1px solid #72202c;color:#ff8290}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 13px}.chip{background:#242424;border:1px solid #414141;color:#eee;padding:7px 11px;border-radius:99px;font-size:12px}.chip:hover{background:#48121b;border-color:var(--red)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.history{display:flex;flex-direction:column;gap:9px}.entry{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0c0c0c;border:1px solid #292929;border-radius:12px;padding:12px}.entry strong{display:block}.entry small{color:var(--muted)}.amount{font-weight:900;color:#22c55e;white-space:nowrap}.empty{color:#777;text-align:center;padding:20px;border:1px dashed #393939;border-radius:12px}.file-control{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}input[type=file]{padding:8px;background:#0a0a0a;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f4f4f4;color:#111;padding:12px 18px;border-radius:12px;font-weight:800;box-shadow:0 10px 30px #0009;transition:.25s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+.note{color:#888;font-size:12px;margin-top:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:11px}.panel{padding:15px}.bike-frame{aspect-ratio:4/3}}
+</style>
+
+<meta name="theme-color" content="#090909">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="eyebrow">YOUR NEXT RIDE STARTS HERE</div><h1>N160 SS <span style="color:#ef233c">BROOKLYN BLACK</span></h1><p>Savings Tracker · Build your bike fund one deposit at a time.</p></header>
+<section class="panel">
+  <div class="bike-frame" id="bikeFrame">
+    <img id="bikeGray" class="bike-base" alt="Bike preview in black and white" hidden>
+    <img id="bikeColor" class="bike-color" alt="" hidden>
+    <div class="placeholder"><strong>Your bike photo goes here</strong>Choose your N160 SS photo in Settings below to reveal its colour as you save.</div>
+  </div>
+  <div class="photo-caption"><span>BLACK & WHITE → BROOKLYN BLACK</span><span id="revealCaption">0% colour revealed</span></div>
+</section>
+<section class="panel">
+  <div class="progress-head"><div><div class="section-title" style="margin:0">Savings Progress</div><div style="color:#999;font-size:12px">Your goal, one step closer.</div></div><div class="percent" id="percent">0%</div></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="stats">
+    <div class="stat saved"><small>Saved</small><strong id="saved">₹0</strong></div>
+    <div class="stat"><small>Remaining</small><strong id="remaining">₹1,85,000</strong></div>
+    <div class="stat"><small>Goal</small><strong id="goalStat">₹1,85,000</strong></div>
+  </div>
+</section>
+<div class="grid">
+<section class="panel">
+  <h2 class="section-title">Add Money</h2>
+  <form id="depositForm">
+    <div class="field"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" step="1" placeholder="e.g. 500" required></div>
+    <div class="field"><label for="depositDate">Deposit Date</label><input id="depositDate" type="date" required></div>
+    <div class="field"><label for="source">Source / Note</label><input id="source" type="text" maxlength="80" placeholder="Where did this money come from?" required></div>
+    <div class="chips" aria-label="Quick-fill sources">
+      <button class="chip" type="button" data-source="instamart">instamart</button>
+      <button class="chip" type="button" data-source="porter">porter</button>
+      <button class="chip" type="button" data-source="Side Hustle">Side Hustle</button>
+      <button class="chip" type="button" data-source="others">others</button>
+    </div>
+    <button type="submit">＋ Add Deposit</button>
+  </form>
+</section>
+<section class="panel">
+  <h2 class="section-title">Goal & Settings</h2>
+  <div class="field"><label for="goalInput">On-Road Target (₹)</label><input id="goalInput" type="number" min="1" step="1" value="185000"></div>
+  <div class="actions"><button id="saveGoal" type="button">Save Goal</button></div>
+  <div class="file-control">
+    <div class="field"><label for="bikeUpload">Bike Photo</label><input id="bikeUpload" type="file" accept="image/*"></div>
+    <div class="note">Choose a clear side-view photo for the best left-to-right colour reveal. Your photo stays in this browser.</div>
+  </div>
+</section>
+</div>
+<section class="panel">
+  <div class="progress-head"><h2 class="section-title" style="margin:0">Deposits History</h2><button class="danger" id="reset" type="button">Reset</button></div>
+  <div class="note" style="margin:8px 0 14px">Newest deposits appear first.</div>
+  <div class="history" id="history"><div class="empty">No deposits yet. Add your first deposit above.</div></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+let goal=185000, deposits=[], bikeData='';
+try{goal=Number(localStorage.getItem('n160_goal'))||185000;deposits=JSON.parse(localStorage.getItem('n160_deposits')||'[]');bikeData=localStorage.getItem('n160_bike')||'';}catch(e){}
+const total=()=>deposits.reduce((s,d)=>s+Number(d.amount||0),0);
+function save(){try{localStorage.setItem('n160_goal',String(goal));localStorage.setItem('n160_deposits',JSON.stringify(deposits));}catch(e){toast('Browser storage is unavailable. Keep this tab open to retain your changes.');}}
+function todayISO(){const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,10);}
+function formatDate(iso){if(!iso)return '';const parts=iso.split('-');return parts.length===3?`${parts[2]}/${parts[1]}/${parts[0]}`:iso;}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2400);}
+function render(){
+ const saved=total(),pct=goal>0?Math.min(100,saved/goal*100):0;
+ $('percent').textContent=pct.toFixed(1)+'%';$('progressFill').style.width=pct+'%';
+ $('saved').textContent=money(saved);$('remaining').textContent=money(Math.max(0,goal-saved));$('goalStat').textContent=money(goal);
+ $('revealCaption').textContent=pct.toFixed(1)+'% colour revealed';
+ $('bikeColor').style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+ $('history').innerHTML='';
+ if(!deposits.length){$('history').innerHTML='<div class="empty">No deposits yet. Add your first deposit above.</div>';return;}
+ deposits.forEach(d=>{
+  const row=document.createElement('div');row.className='entry';
+  const info=document.createElement('div');const name=document.createElement('strong');name.textContent=d.source||'Deposit';const date=document.createElement('small');date.textContent=d.date||'';info.append(name,date);
+  const right=document.createElement('div');right.className='actions';const amt=document.createElement('span');amt.className='amount';amt.textContent='+'+money(d.amount);
+  const del=document.createElement('button');del.className='danger';del.type='button';del.textContent='Delete';del.addEventListener('click',()=>{deposits=deposits.filter(x=>x.id!==d.id);save();render();toast('Deposit deleted');});
+  right.append(amt,del);row.append(info,right);$('history').append(row);
+ });
+}
+function setBike(data){bikeData=data;$('bikeGray').src=data;$('bikeColor').src=data;$('bikeGray').hidden=false;$('bikeColor').hidden=false;$('bikeFrame').classList.add('has-image');try{localStorage.setItem('n160_bike',data);}catch(e){toast('Photo loaded, but too large to save for next visit.');}}
+if(bikeData)setBike(bikeData);
+$('bikeUpload').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Please choose an image file.');return;}const reader=new FileReader();reader.onload=()=>setBike(reader.result);reader.readAsDataURL(file);});
+document.querySelectorAll('[data-source]').forEach(b=>b.addEventListener('click',()=>{$('source').value=b.dataset.source;$('source').focus();}));
+$('depositForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value),source=$('source').value.trim(),date=$('depositDate').value;if(!Number.isFinite(amount)||amount<=0){toast('Enter an amount greater than ₹0.');$('amount').focus();return;}if(!source){toast('Enter a source or note.');$('source').focus();return;}if(!date){toast('Choose a deposit date.');$('depositDate').focus();return;}deposits.unshift({id:Date.now()+'_'+Math.random().toString(36).slice(2),amount,source,date:formatDate(date),dateISO:date});save();render();$('amount').value='';$('source').value='';$('depositDate').value=todayISO();toast('Deposit added successfully!');});
+$('saveGoal').addEventListener('click',()=>{const v=Number($('goalInput').value);if(!Number.isFinite(v)||v<=0){toast('Enter a valid goal amount.');return;}goal=v;save();render();toast('Savings goal updated!');});
+$('reset').addEventListener('click',()=>{if(!deposits.length){toast('There are no deposits to reset.');return;}if(confirm('Delete all deposit history? This cannot be undone.')){deposits=[];save();render();toast('All deposits cleared.');}});
+$('goalInput').value=goal;$('depositDate').value=todayISO();render();
+})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Offline support could not be enabled:", err));
+  });
+}
+</script>
+
+</body>
+</html>
